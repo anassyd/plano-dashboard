@@ -1,0 +1,165 @@
+// Plano database. SQLite for local development; for production change `provider` to "postgresql"
+// and DATABASE_URL to your Postgres URL, then run `npx prisma migrate deploy`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Member {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique // stored lower-case
+  role         String
+  color        String
+  access       String   @default("employee") // "admin" | "employee"
+  locale       String   @default("en") // language for emails: "en" | "ar"
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  sessions      Session[]
+  resets        PasswordReset[]
+  projects      Project[]       @relation("ProjectMembers")
+  tasks         Task[]
+  activity      Activity[]
+  comments      Comment[]
+  attachments   Attachment[]
+  notifications Notification[]  @relation("NotificationRecipient")
+  notified      Notification[]  @relation("NotificationActor")
+}
+
+/// A signed-in browser. `id` is the SHA-256 of the cookie token, so a leaked database can't be used to sign in.
+model Session {
+  id        String   @id
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([memberId])
+}
+
+/// One-time "forgot password" link. `id` is the SHA-256 of the emailed token.
+model PasswordReset {
+  id        String    @id
+  memberId  String
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([memberId])
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  color       String
+  status      String // planning | active | on_hold | completed
+  startDate   String // yyyy-MM-dd
+  dueDate     String // yyyy-MM-dd
+  createdAt   DateTime @default(now())
+
+  members Member[] @relation("ProjectMembers")
+  tasks   Task[]
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  status      String // todo | in_progress | review | done
+  priority    String // low | medium | high | urgent
+  assigneeId  String?
+  assignee    Member?   @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  dueDate     String? // yyyy-MM-dd
+  order       Int
+  subtasks    String    @default("[]") // JSON: { id, title, done }[]
+  recurrence  String    @default("none") // none | daily | weekly | monthly — completing creates the next one
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  labels      Label[]      @relation("TaskLabels")
+  blockedBy   Task[]       @relation("TaskDependencies") // tasks that must be done first
+  blocking    Task[]       @relation("TaskDependencies")
+  comments    Comment[]
+  attachments Attachment[]
+
+  @@index([projectId, status])
+  @@index([assigneeId])
+}
+
+model Label {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String
+  createdAt DateTime @default(now())
+  tasks     Task[]   @relation("TaskLabels")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    Member?  @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body      String
+  mentions  String   @default("[]") // JSON: member ids mentioned with @
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+/// Files live on disk under UPLOAD_DIR; `storageKey` is the file name there.
+model Attachment {
+  id         String   @id @default(cuid())
+  taskId     String
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  uploaderId String?
+  uploader   Member?  @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  name       String
+  size       Int
+  mime       String
+  storageKey String   @unique
+  createdAt  DateTime @default(now())
+
+  @@index([taskId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  memberId  String // recipient
+  member    Member   @relation("NotificationRecipient", fields: [memberId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     Member?  @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type      String // assigned | mentioned | commented
+  taskId    String?
+  projectId String?
+  text      String // task title at the time
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([memberId, read, createdAt])
+}
+
+/// Stored in English ("completed", "moved to In review") and translated in the browser.
+model Activity {
+  id        String   @id @default(cuid())
+  memberId  String?
+  member    Member?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  verb      String
+  target    String
+  projectId String? // no relation: entries stay after a project is deleted
+  taskId    String? // for the task's history
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([taskId])
+}
