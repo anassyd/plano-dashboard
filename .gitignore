@@ -1,10 +1,5 @@
-node_modules
-.next
-*.tsbuildinfo
-next-env.d.ts
-
-# local env and database
-.env
-prisma/*.db
-prisma/*.db-journal
-uploads/
+# Editors and OS files. Each app has its own .gitignore (frontend/, backend/).
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

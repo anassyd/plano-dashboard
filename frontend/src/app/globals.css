@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 14% 97%;      /* cool grey page */
+    --surface: 0 0% 100%;           /* cards, sidebar */
+    --foreground: 222 15% 11%;
+    --primary: 174 72% 26%;         /* deep teal */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 93%;
+    --secondary-foreground: 222 15% 11%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 220 9% 42%;
+    --accent: 174 50% 93%;
+    --accent-foreground: 174 72% 20%;
+    --destructive: 4 74% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 89%;
+    --input: 220 13% 85%;
+    --ring: 174 72% 32%;
+    --radius: 0.75rem;
+
+    --status-todo: 220 9% 55%;
+    --status-progress: 217 85% 55%;
+    --status-review: 38 92% 50%;
+    --status-done: 152 60% 40%;
+  }
+
+  .dark {
+    --background: 222 16% 7%;
+    --surface: 222 14% 10%;
+    --foreground: 220 14% 94%;
+    --primary: 172 60% 45%;
+    --primary-foreground: 222 16% 7%;
+    --secondary: 222 12% 15%;
+    --secondary-foreground: 220 14% 94%;
+    --muted: 222 12% 14%;
+    --muted-foreground: 220 9% 62%;
+    --accent: 172 40% 16%;
+    --accent-foreground: 172 60% 70%;
+    --destructive: 4 70% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 10% 18%;
+    --input: 222 10% 22%;
+    --ring: 172 60% 45%;
+
+    --status-todo: 220 9% 58%;
+    --status-progress: 217 85% 62%;
+    --status-review: 38 92% 56%;
+    --status-done: 152 55% 48%;
+  }
+
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  /* Arabic: the Arabic font first, and no letter-spacing, which pulls joined Arabic letters apart. */
+  html[lang="ar"] body { font-family: var(--font-arabic), var(--font-sans), system-ui, sans-serif; }
+  html[lang="ar"] body * { letter-spacing: normal !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

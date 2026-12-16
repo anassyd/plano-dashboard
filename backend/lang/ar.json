@@ -1,0 +1,18 @@
+{
+    "An account with this email already exists. Sign in instead.": "يوجد حساب بهذا البريد بالفعل. سجّل الدخول بدلًا من ذلك.",
+    "Wrong email or password.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "Due date must be after the start date": "يجب أن يكون تاريخ التسليم بعد تاريخ البدء",
+    "The assignee must be a member of this project.": "يجب أن يكون المسؤول عضوًا في هذا المشروع.",
+    "The team needs at least one admin.": "يحتاج الفريق إلى مشرف واحد على الأقل.",
+    "You can't remove yourself.": "لا يمكنك إزالة نفسك.",
+    "Restoring demo data is turned off on this server.": "استعادة البيانات التجريبية متوقفة على هذا الخادم.",
+    "This action is unauthorized.": "ليس لديك صلاحية لهذا الإجراء.",
+    "Unauthenticated.": "يجب تسجيل الدخول.",
+    "Too Many Attempts.": "محاولات كثيرة جدًا. حاول مرة أخرى بعد قليل.",
+    "Not Found": "غير موجود",
+    "Server Error": "خطأ في الخادم",
+    "CSRF token mismatch.": "انتهت صلاحية الجلسة. أعد تحميل الصفحة.",
+    "The given data was invalid.": "البيانات المرسلة غير صحيحة.",
+    "(and :count more error)": "(وخطأ آخر)",
+    "(and :count more errors)": "(و:count أخطاء أخرى)"
+}
