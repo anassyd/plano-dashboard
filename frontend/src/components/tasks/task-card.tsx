@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarClock, CheckSquare } from "lucide-react";
+import { CalendarClock, CheckSquare, Paperclip } from "lucide-react";
+import { tn } from "@/lib/i18n";
 import type { Member, Task } from "@/lib/types";
 import { PriorityBadge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
@@ -25,6 +26,11 @@ export function TaskCard({ task, assignee, dragging, overlay }: { task: Task; as
         {task.dueDate && (
           <span className={cn("inline-flex items-center gap-1", isOverdue(task) && "font-medium text-destructive")}>
             <CalendarClock className="h-3.5 w-3.5" /> {dueLabel(task.dueDate)}
+          </span>
+        )}
+        {task.attachmentCount > 0 && (
+          <span className="inline-flex items-center gap-1 tabular" title={tn("n.files", task.attachmentCount)} aria-label={tn("n.files", task.attachmentCount)}>
+            <Paperclip className="h-3.5 w-3.5" /> {task.attachmentCount}
           </span>
         )}
         {task.subtasks.length > 0 && (

@@ -3,11 +3,13 @@
 namespace Database\Seeders;
 
 use App\Models\Activity;
+use App\Models\Attachment;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Sample team, projects and tasks with dates relative to today (ported from the old frontend/src/lib/seed.ts).
@@ -89,6 +91,9 @@ class DemoData
      */
     public static function load(): void
     {
+        // Uploaded files go too (their rows are removed with the tasks).
+        Storage::disk('local')->deleteDirectory(Attachment::DIR);
+
         DB::transaction(function () {
             Activity::query()->delete();
             Task::query()->delete();

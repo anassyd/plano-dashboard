@@ -4,19 +4,19 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LogIn, UserPlus } from "lucide-react";
+import { ArrowLeft, LogIn, MailCheck, Send, UserPlus } from "lucide-react";
 import { useLogin, useMe, useRegister } from "@/lib/queries";
-import { ApiError } from "@/lib/api";
-import { loginSchema, registerSchema, type LoginForm, type RegisterForm } from "@/lib/validations";
-import { Card } from "@/components/ui/card";
+import { api } from "@/lib/api";
+import { applyServerErrors } from "@/lib/form-errors";
+import { forgotSchema, loginSchema, registerSchema, type ForgotForm, type LoginForm, type RegisterForm } from "@/lib/validations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { LanguageToggle } from "@/components/layout/topbar";
+import { AuthLayout } from "@/components/auth/auth-layout";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 
-type Mode = "login" | "register";
+type Mode = "login" | "register" | "forgot";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,45 +27,36 @@ export default function LoginPage() {
     if (me) router.replace("/");
   }, [me, router]);
 
+  if (mode === "forgot") {
+    return (
+      <AuthLayout>
+        <ForgotForm onBack={() => setMode("login")} />
+      </AuthLayout>
+    );
+  }
+
   return (
-    <div className="relative grid min-h-screen place-items-center px-4 py-10">
-      <LanguageToggle className="absolute end-4 top-4" />
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center justify-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary font-mono text-sm font-bold text-primary-foreground">P</span>
-          <span className="text-xl font-bold tracking-tight">Plano</span>
-        </div>
-        <Card className="p-6">
-          <div className="mb-5 grid grid-cols-2 rounded-lg bg-secondary p-1 text-sm font-medium" role="tablist">
-            {(["login", "register"] as const).map((m) => (
-              <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-                className={cn("h-8 rounded-md transition", mode === m ? "bg-surface shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-                {m === "login" ? t("auth.signIn") : t("auth.createAccount")}
-              </button>
-            ))}
-          </div>
-          {mode === "login" ? <SignInForm /> : <RegisterFormView />}
-        </Card>
-        {mode === "login" && (
-          <p className="mt-4 text-center text-xs text-muted-foreground">
-            {t("auth.demo")} <span dir="ltr" className="font-mono">anas@plano.dev / password</span>
-          </p>
-        )}
+    <AuthLayout
+      footer={mode === "login" && (
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          {t("auth.demo")} <span dir="ltr" className="font-mono">anas@plano.dev / password</span>
+        </p>
+      )}
+    >
+      <div className="mb-5 grid grid-cols-2 rounded-lg bg-secondary p-1 text-sm font-medium" role="tablist">
+        {(["login", "register"] as const).map((m) => (
+          <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
+            className={cn("h-8 rounded-md transition", mode === m ? "bg-surface shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+            {m === "login" ? t("auth.signIn") : t("auth.createAccount")}
+          </button>
+        ))}
       </div>
-    </div>
+      {mode === "login" ? <SignInForm onForgot={() => setMode("forgot")} /> : <RegisterFormView />}
+    </AuthLayout>
   );
 }
 
-/** Puts server validation messages (422) under the matching fields. */
-function applyServerErrors(e: unknown, setError: (field: never, err: { message: string }) => void) {
-  if (e instanceof ApiError && Object.keys(e.errors).length) {
-    for (const [field, messages] of Object.entries(e.errors)) setError(field as never, { message: messages[0] });
-  } else {
-    setError("root" as never, { message: e instanceof Error ? e.message : t("err.generic") });
-  }
-}
-
-function SignInForm() {
+function SignInForm({ onForgot }: { onForgot: () => void }) {
   const login = useLogin();
   const form = useForm<LoginForm>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
   const { errors, isSubmitting } = form.formState;
@@ -80,6 +71,7 @@ function SignInForm() {
       <FormField id="l-password" label={t("auth.password")} error={errors.password?.message}>
         <Input id="l-password" dir="ltr" type="password" autoComplete="current-password" {...form.register("password")} />
       </FormField>
+      <button type="button" onClick={onForgot} className="-mt-2 text-sm font-medium text-primary hover:underline">{t("auth.forgot")}</button>
       {errors.root && <p role="alert" className="text-sm text-destructive">{errors.root.message}</p>}
       <Button type="submit" className="w-full" disabled={isSubmitting}><LogIn className="rtl:rotate-180" /> {t("auth.signIn")}</Button>
     </form>
@@ -109,6 +101,46 @@ function RegisterFormView() {
       </FormField>
       {errors.root && <p role="alert" className="text-sm text-destructive">{errors.root.message}</p>}
       <Button type="submit" className="w-full" disabled={isSubmitting}><UserPlus /> {t("auth.createAccount")}</Button>
+    </form>
+  );
+}
+
+/** Asks for a reset link. The server answers the same for every email, so we always show "check your inbox". */
+function ForgotForm({ onBack }: { onBack: () => void }) {
+  const [sent, setSent] = useState<string | null>(null);
+  const form = useForm<ForgotForm>({ resolver: zodResolver(forgotSchema), defaultValues: { email: "" } });
+  const { errors, isSubmitting } = form.formState;
+
+  const back = (
+    <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+      <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t("auth.backToSignIn")}
+    </button>
+  );
+
+  if (sent) {
+    return (
+      <div className="space-y-4 text-center">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-accent text-accent-foreground"><MailCheck className="h-6 w-6" /></span>
+        <p role="status" className="text-sm">{sent}</p>
+        {back}
+      </div>
+    );
+  }
+
+  return (
+    <form noValidate className="space-y-4" onSubmit={form.handleSubmit(async (v) => {
+      try { setSent((await api.forgotPassword(v.email)).message); } catch (e) { applyServerErrors(e, form.setError); }
+    })}>
+      <div>
+        <h1 className="text-lg font-semibold">{t("auth.forgotTitle")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("auth.forgotHint")}</p>
+      </div>
+      <FormField id="f-email" label={t("auth.email")} error={errors.email?.message}>
+        <Input id="f-email" dir="ltr" type="email" autoComplete="email" autoFocus {...form.register("email")} />
+      </FormField>
+      {errors.root && <p role="alert" className="text-sm text-destructive">{errors.root.message}</p>}
+      <Button type="submit" className="w-full" disabled={isSubmitting}><Send className="rtl:-scale-x-100" /> {t("auth.sendLink")}</Button>
+      <div className="text-center">{back}</div>
     </form>
   );
 }

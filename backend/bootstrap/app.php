@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         // First, so even "Unauthenticated." and throttling errors come back in the client's language.
         $middleware->prependToGroup('api', SetLocale::class);
+        // The Next.js server on this machine forwards the browser's requests: read the visitor's IP from
+        // X-Forwarded-For, so per-IP limits (sign-in, password reset) apply per visitor and not to everyone.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1'], headers: Request::HEADER_X_FORWARDED_FOR);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

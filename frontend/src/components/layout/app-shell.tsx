@@ -10,7 +10,7 @@ import { NewTaskDialog } from "@/components/tasks/new-task-dialog";
 import { useUI } from "@/store/ui";
 import { useMe } from "@/lib/queries";
 
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/reset-password"];
 
 /** Sends signed-out visitors to /login; the login page renders without the sidebar. */
 export function AppShell({ children }: { children: React.ReactNode }) {

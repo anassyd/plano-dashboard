@@ -17,6 +17,7 @@ const VERBS: Record<string, Key> = {
   created: "act.created",
   completed: "act.completed",
   deleted: "act.deleted",
+  "attached a file to": "act.attached",
 };
 
 // The server stores what happened as English text ("moved to In review", "completed 3 tasks").

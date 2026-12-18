@@ -52,6 +52,14 @@ return [
 
     'channels' => [
 
+        // Emails, when MAIL_MAILER=log (development): one file to find reset links and other mail in.
+        'mail' => [
+            'driver' => 'single',
+            'path' => env('MAIL_LOG_PATH', storage_path('logs/mail.log')),
+            'level' => 'debug',
+            'replace_placeholders' => true,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

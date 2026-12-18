@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\ProjectResource;
 use App\Models\Activity;
+use App\Models\Attachment;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -73,6 +74,7 @@ class ProjectController extends Controller
         DB::transaction(function () use ($project) {
             // Its history goes too: left behind without a project, members of other projects would see it.
             Activity::where('project_id', $project->id)->delete();
+            Attachment::deleteFilesOf(Attachment::whereIn('task_id', $project->tasks()->select('id')));
             $project->delete(); // tasks and memberships cascade
         });
         Activity::record($request->user(), 'deleted project', $project->name, adminOnly: true);

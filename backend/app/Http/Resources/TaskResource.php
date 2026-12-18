@@ -21,6 +21,7 @@ class TaskResource extends JsonResource
             'dueDate' => $this->due_date?->format('Y-m-d'),
             'order' => $this->position,
             'subtasks' => $this->subtasks ?? [],
+            'attachmentCount' => $this->attachments_count ?? 0,
             'createdAt' => $this->created_at->toISOString(),
             'completedAt' => $this->completed_at?->toISOString(),
         ];

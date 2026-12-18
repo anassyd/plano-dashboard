@@ -41,12 +41,18 @@ Sign in with the demo account **anas@plano.dev / password** (every demo member u
 - **Kanban board** per project — drag and drop between To do / In progress / In review / Done (mouse, touch and
   keyboard: Space to pick up, arrows to move, Space to drop). Filter by text, assignee and priority.
 - **Task details** slide-over — edit, subtasks checklist with progress, mark done, delete. Deep link with `?task=id`.
+- **Attachments** on tasks — drop or choose files (up to 10 MB each, 20 per task), download, remove. Cards show a
+  paperclip count. Only members of the project can see or change them.
 - **All tasks** table — sort any column, filter by status / priority / project, "Assigned to me", pagination,
   multi-select with bulk "Mark done", CSV export.
 - **Calendar** — month view (weeks start on Saturday) with task due dates and project deadlines, animated month
   switching and a day panel.
 - **Team** — members with open / done / late counts, workload bar and their projects; add or remove members.
 - **Sign in / create account** with email and password; sign out from the top bar.
+- **Forgot password** — emails a one-time link (valid for an hour) to choose a new password; using it signs the
+  account out everywhere.
+- **Emails** — the reset link, and "you were assigned a task" when someone else assigns you one. Each member gets
+  them in the language they use in the app (English or Arabic, right-to-left).
 - **Settings** — edit your profile and avatar colour, light / dark theme, restore demo data.
 - **Command palette** (`Ctrl K` / `⌘K`) to jump to pages, projects, tasks and people or run actions.
 - **`N`** anywhere creates a task. Notifications bell lists tasks due within a day or overdue.
@@ -98,7 +104,7 @@ Sign in with the demo account **anas@plano.dev / password** (every demo member u
 
 ### API
 
-All routes are under `/api`. Except `register` and `login`, they need the session cookie or
+All routes are under `/api`. Except `register`, `login` and the password reset, they need the session cookie or
 `Authorization: Bearer <token>`.
 
 | Method | Path | |
@@ -110,6 +116,9 @@ All routes are under `/api`. Except `register` and `login`, they need the sessio
 | GET POST | `/tasks` · PATCH DELETE `/tasks/{id}` | |
 | POST | `/tasks/{id}/move` `{ status, index }` | Kanban drag and drop |
 | POST | `/tasks/bulk` `{ ids, patch }` | |
+| GET POST | `/tasks/{id}/attachments` | upload: multipart, field `file` |
+| GET DELETE | `/attachments/{id}` | GET downloads the file |
+| POST | `/forgot-password` `{ email }` · `/reset-password` `{ token, email, password }` | public, 5 a minute |
 | GET | `/activity` · POST `/demo/reset` | |
 
 The API returns all of a user's projects and tasks in one request, which the dashboard, calendar and charts need.
@@ -124,9 +133,11 @@ cd frontend && npm run test:e2e       # browser: Playwright against the real API
 ```
 
 - **Backend** (`backend/tests/Feature`): sign-up and login, sessions and tokens, permissions, assignees, projects,
-  tasks (Kanban moves, bulk updates), team members, activity, the demo data and Arabic error messages.
+  tasks (Kanban moves, bulk updates), team members, activity, the demo data, Arabic error messages, attachments,
+  password reset and the task-assigned email.
 - **End-to-end** (`frontend/e2e`): sign-in, httpOnly session, sign-out, registration, switching to Arabic (RTL), what admins and members see,
-  creating a task in the UI and reading it back. They start their own servers on ports 8100 and 3100 with their own
+  creating a task in the UI and reading it back, attaching and downloading a file, and resetting a password
+  with the link from the email. They start their own servers on ports 8100 and 3100 with their own
   database (`backend/database/e2e.sqlite`), so they don't touch your data or your running servers. First time:
   `npx playwright install chromium`.
 - **CI** (`.github/workflows/ci.yml`) runs all of it, plus lint, type check and build, on every push and pull request.
@@ -145,6 +156,15 @@ php artisan config:cache && php artisan route:cache
 Set in `.env`: `APP_ENV=production`, `APP_DEBUG=false` (otherwise errors show file paths and code),
 `APP_URL`, `SESSION_SECURE_COOKIE=true`, `SANCTUM_STATEFUL_DOMAINS=<your app's host>`, and a real database
 (`DB_CONNECTION=pgsql` or `mysql` with its credentials). Run `php artisan schedule:run` every minute (cron).
+
+Email: set `FRONTEND_URL` (the app's address, used in email links) and an SMTP server: `MAIL_MAILER=smtp`,
+`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`. In development `MAIL_MAILER=log`
+writes every email to `backend/storage/logs/mail.log` instead, reset links included.
+
+Uploads: files are kept in `backend/storage/app/private/attachments`; on several servers, switch the `local` disk
+to S3 (`config/filesystems.php`). PHP caps uploads too, at only 2 MB by default: set `upload_max_filesize = 12M`
+and `post_max_size = 14M` in php.ini (run `php --ini` to find it; in Herd, its PHP settings). Until then,
+files above PHP's limit get a clear "too big" error.
 "Restore demo data" is turned off when `APP_ENV=production`.
 
 **Frontend** (e.g. Vercel): set `BACKEND_URL` to the backend's URL, then `npm run build && npm start`.

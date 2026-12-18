@@ -9,6 +9,8 @@ import { defineConfig, devices } from "@playwright/test";
 const API_PORT = 8100;
 const APP_PORT = 3100;
 const backendDir = path.resolve(__dirname, "../backend");
+/** Emails the test API "sends" (same path as MAIL_LOG in e2e/helpers.ts). */
+const MAIL_LOG = path.join(backendDir, "storage", "logs", "mail-e2e.log");
 
 export default defineConfig({
   testDir: "./e2e",
@@ -26,7 +28,7 @@ export default defineConfig({
   webServer: [
     {
       // Fresh demo data, then PHP's built-in server (it keeps these environment variables, unlike `artisan serve`).
-      command: `php artisan migrate:fresh --seed --force && cd public && php -S 127.0.0.1:${API_PORT} ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`,
+      command: `php artisan migrate:fresh --seed --force && cd public && php -d upload_max_filesize=12M -d post_max_size=14M -S 127.0.0.1:${API_PORT} ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`,
       cwd: backendDir,
       url: `http://127.0.0.1:${API_PORT}/up`,
       reuseExistingServer: false,
@@ -36,6 +38,11 @@ export default defineConfig({
         DB_DATABASE: path.join(backendDir, "database", "e2e.sqlite"),
         SANCTUM_STATEFUL_DOMAINS: `localhost:${APP_PORT}`,
         APP_ENV: "local",
+        // Links in emails point at the test app; emails are written to this file (see e2e/password-reset.spec.ts).
+        FRONTEND_URL: `http://localhost:${APP_PORT}`,
+        MAIL_MAILER: "log",
+        MAIL_LOG_CHANNEL: "mail",
+        MAIL_LOG_PATH: MAIL_LOG,
       },
     },
     {

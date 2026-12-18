@@ -20,6 +20,13 @@ export const fmt = (date: Date | string, pattern: string) =>
 /** "3 hours ago" in the current language. */
 export const timeAgo = (iso: string) => formatDistanceToNowStrict(parseISO(iso), { addSuffix: true, locale: dateLocale() });
 
+/** "340 KB", "2.4 MB" — sizes of attached files. */
+export function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
 /** Days from today until the date (negative = overdue). */
 export const daysUntil = (date: string) => differenceInCalendarDays(parseISO(date), new Date());
 

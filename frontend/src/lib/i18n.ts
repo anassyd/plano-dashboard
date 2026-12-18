@@ -75,6 +75,16 @@ const en = {
   "auth.claimHint": "Were you added on the Team page? Use that email to claim your profile.",
   "auth.passwordHint": "At least 8 characters.",
   "auth.demo": "Demo account:",
+  "auth.forgot": "Forgot password?",
+  "auth.forgotTitle": "Reset your password",
+  "auth.forgotHint": "Enter your email and we'll send you a link to choose a new password.",
+  "auth.sendLink": "Send link",
+  "auth.backToSignIn": "Back to sign in",
+  "auth.resetTitle": "Choose a new password",
+  "auth.newPassword": "New password",
+  "auth.savePassword": "Save new password",
+  "auth.resetIncomplete": "This link is incomplete. Ask for a new one from the sign-in page.",
+  "auth.askNewLink": "Ask for a new link",
 
   // overview
   "home.morning": "Good morning, {name}",
@@ -119,6 +129,7 @@ const en = {
   "act.deleted": "deleted",
   "act.movedTo": "moved to {status}",
   "act.theTeam": "the team",
+  "act.attached": "attached a file to",
 
   // projects
   "projects.title": "Projects",
@@ -296,6 +307,23 @@ const en = {
   "toast.noLongerAdmin": "{name} is no longer an admin",
   "toast.memberRemoved": "Member removed",
   "toast.demoRestored": "Demo data restored",
+  "toast.fileAttached": "“{name}” attached",
+  "toast.fileRemoved": "File removed",
+
+  // attachments
+  "att.title": "Attachments",
+  "att.add": "Attach files",
+  "att.drop": "Drop files here, or",
+  "att.choose": "choose files",
+  "att.limit": "Up to {mb} MB each.",
+  "att.none": "No files yet.",
+  "att.uploading": "Uploading {name}…",
+  "att.download": "Download {name}",
+  "att.remove": "Remove {name}",
+  "att.confirmRemove": "Remove “{name}”?",
+  "att.tooBig": "“{name}” is too big. The limit is {mb} MB.",
+  "att.tooBigServer": "The file is too big for this server.",
+  "att.uploaded": "{name} · {time}",
 
   // errors
   "err.generic": "Something went wrong",
@@ -380,6 +408,16 @@ const ar: Record<Key, string> = {
   "auth.claimHint": "هل أضافك أحد من صفحة الفريق؟ استخدم نفس البريد لتستلم ملفك.",
   "auth.passwordHint": "8 أحرف على الأقل.",
   "auth.demo": "الحساب التجريبي:",
+  "auth.forgot": "نسيت كلمة المرور؟",
+  "auth.forgotTitle": "إعادة تعيين كلمة المرور",
+  "auth.forgotHint": "أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.",
+  "auth.sendLink": "إرسال الرابط",
+  "auth.backToSignIn": "العودة لتسجيل الدخول",
+  "auth.resetTitle": "اختر كلمة مرور جديدة",
+  "auth.newPassword": "كلمة المرور الجديدة",
+  "auth.savePassword": "حفظ كلمة المرور الجديدة",
+  "auth.resetIncomplete": "هذا الرابط ناقص. اطلب رابطًا جديدًا من صفحة تسجيل الدخول.",
+  "auth.askNewLink": "اطلب رابطًا جديدًا",
 
   "home.morning": "صباح الخير يا {name}",
   "home.afternoon": "مساء الخير يا {name}",
@@ -421,6 +459,7 @@ const ar: Record<Key, string> = {
   "act.deleted": "حذف",
   "act.movedTo": "نقل إلى «{status}»",
   "act.theTeam": "الفريق",
+  "act.attached": "أرفق ملفًا بـ",
 
   "projects.title": "المشاريع",
   "projects.description": "كل المشاريع، وتقدّمها، ومن يعمل عليها.",
@@ -589,6 +628,22 @@ const ar: Record<Key, string> = {
   "toast.noLongerAdmin": "لم يعد {name} مشرفًا",
   "toast.memberRemoved": "تمت إزالة العضو",
   "toast.demoRestored": "تمت استعادة البيانات التجريبية",
+  "toast.fileAttached": "تم إرفاق «{name}»",
+  "toast.fileRemoved": "تمت إزالة الملف",
+
+  "att.title": "المرفقات",
+  "att.add": "إرفاق ملفات",
+  "att.drop": "أفلت الملفات هنا، أو",
+  "att.choose": "اختر ملفات",
+  "att.limit": "حتى {mb} ميجابايت لكل ملف.",
+  "att.none": "لا توجد ملفات بعد.",
+  "att.uploading": "جارٍ رفع {name}…",
+  "att.download": "تنزيل {name}",
+  "att.remove": "إزالة {name}",
+  "att.confirmRemove": "إزالة «{name}»؟",
+  "att.tooBig": "«{name}» كبير جدًا. الحد الأقصى {mb} ميجابايت.",
+  "att.tooBigServer": "الملف كبير جدًا على هذا الخادم.",
+  "att.uploaded": "{name} · {time}",
 
   "err.generic": "حدث خطأ ما",
   "err.network": "تعذّر الوصول إلى الخادم. هل الـ backend يعمل؟",
@@ -654,6 +709,10 @@ const PLURALS = {
   "n.deadlines": {
     en: { one: "{n} project deadline", other: "{n} project deadlines" },
     ar: { one: "موعد نهائي لمشروع", two: "موعدان نهائيان", few: "{n} مواعيد نهائية", many: "{n} موعدًا نهائيًا", other: "{n} موعد نهائي" },
+  },
+  "n.files": {
+    en: { one: "{n} file", other: "{n} files" },
+    ar: { zero: "لا ملفات", one: "ملف واحد", two: "ملفان", few: "{n} ملفات", many: "{n} ملفًا", other: "{n} ملف" },
   },
   "n.deleteProject": {
     en: { one: "Delete “{name}” and its {n} task?", other: "Delete “{name}” and its {n} tasks?" },

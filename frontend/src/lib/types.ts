@@ -38,8 +38,20 @@ export type Task = {
   dueDate: string | null; // yyyy-MM-dd
   order: number;
   subtasks: Subtask[];
+  attachmentCount: number;
   createdAt: string;
   completedAt: string | null;
+};
+
+/** A file on a task. Download it from /api/attachments/{id}. */
+export type Attachment = {
+  id: string;
+  taskId: string;
+  uploaderId: string | null;
+  name: string;
+  size: number; // bytes
+  mime: string;
+  createdAt: string;
 };
 
 export type Activity = {

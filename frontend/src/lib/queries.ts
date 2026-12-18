@@ -13,6 +13,7 @@ export const keys = {
   project: (id: string) => ["projects", id] as const,
   tasks: ["tasks"] as const,
   activity: ["activity"] as const,
+  attachments: (taskId: string) => ["attachments", taskId] as const,
 };
 
 /** The signed-in member: `undefined` while checking, `null` when signed out. */
@@ -23,6 +24,7 @@ export const useProjects = () => useQuery({ queryKey: keys.projects, queryFn: ap
 export const useProject = (id: string) => useQuery({ queryKey: keys.project(id), queryFn: () => api.project(id) });
 export const useTasks = () => useQuery({ queryKey: keys.tasks, queryFn: api.tasks });
 export const useActivity = () => useQuery({ queryKey: keys.activity, queryFn: api.activity });
+export const useAttachments = (taskId: string) => useQuery({ queryKey: keys.attachments(taskId), queryFn: () => api.attachments(taskId) });
 
 function useInvalidate() {
   const qc = useQueryClient();
@@ -184,6 +186,31 @@ export function useResetDemo() {
   return useMutation({
     mutationFn: api.resetDemo,
     onSuccess: () => { toast.success(t("toast.demoRestored")); return qc.invalidateQueries(); },
+    onError,
+  });
+}
+
+/* ---------- attachments ---------- */
+export function useUploadAttachment(taskId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => api.uploadAttachment(taskId, file),
+    onSuccess: (a) => {
+      toast.success(t("toast.fileAttached", { name: a.name }));
+      return Promise.all([keys.attachments(taskId), keys.tasks, keys.activity].map((queryKey) => qc.invalidateQueries({ queryKey })));
+    },
+    onError,
+  });
+}
+
+export function useDeleteAttachment(taskId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.deleteAttachment(id),
+    onSuccess: () => {
+      toast.success(t("toast.fileRemoved"));
+      return Promise.all([keys.attachments(taskId), keys.tasks].map((queryKey) => qc.invalidateQueries({ queryKey })));
+    },
     onError,
   });
 }

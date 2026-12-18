@@ -4,14 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\TaskResource;
 use App\Models\Activity;
+use App\Models\Attachment;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
+use App\Notifications\TaskAssigned;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+
+use function Illuminate\Support\defer;
 
 class TaskController extends Controller
 {
@@ -20,7 +25,7 @@ class TaskController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         return TaskResource::collection(
-            Task::whereIn('project_id', Project::visibleTo($request->user())->select('id'))->orderBy('position')->get()
+            Task::whereIn('project_id', Project::visibleTo($request->user())->select('id'))->withCount('attachments')->orderBy('position')->get()
         );
     }
 
@@ -34,6 +39,7 @@ class TaskController extends Controller
         $task->completed_at = $task->status === 'done' ? now() : null;
         $task->save();
         Activity::record($request->user(), 'created', $task->title, $task->project_id);
+        $this->emailAssignee($task, $request->user());
 
         return new TaskResource($task);
     }
@@ -52,6 +58,7 @@ class TaskController extends Controller
             );
         }
         $before = $task->status;
+        $assigneeBefore = $task->assignee_id;
         if (isset($data['status'])) {
             $task->setStatus($data['status']);
             unset($data['status']);
@@ -61,8 +68,11 @@ class TaskController extends Controller
         if ($task->status !== $before) {
             Activity::record($request->user(), Task::moveVerb($task->status), $task->title, $task->project_id);
         }
+        if ((int) $task->assignee_id !== (int) $assigneeBefore) {
+            $this->emailAssignee($task, $request->user());
+        }
 
-        return new TaskResource($task);
+        return new TaskResource($task->loadCount('attachments'));
     }
 
     /** Moves a task to a Kanban column and position, renumbering that column. */
@@ -114,7 +124,8 @@ class TaskController extends Controller
         if (array_key_exists('assigneeId', $patch)) {
             $tasks->pluck('project_id')->unique()->each(fn ($id) => $this->ensureAssignable($patch['assigneeId'], $id));
         }
-        DB::transaction(function () use ($tasks, $patch) {
+        $reassigned = [];
+        DB::transaction(function () use ($tasks, $patch, &$reassigned) {
             foreach ($tasks as $task) {
                 if (isset($patch['status'])) {
                     $task->setStatus($patch['status']);
@@ -123,12 +134,18 @@ class TaskController extends Controller
                     $task->priority = $patch['priority'];
                 }
                 if (array_key_exists('assigneeId', $patch)) {
+                    if ((int) $task->assignee_id !== (int) $patch['assigneeId']) {
+                        $reassigned[] = $task;
+                    }
                     $task->assignee_id = $patch['assigneeId'];
                 }
                 $task->save();
             }
         });
 
+        foreach ($reassigned as $task) {
+            $this->emailAssignee($task, $request->user());
+        }
         $n = $tasks->count();
         Activity::record($request->user(), ($patch['status'] ?? null) === 'done' ? "completed {$n} tasks" : "updated {$n} tasks");
 
@@ -138,10 +155,23 @@ class TaskController extends Controller
     public function destroy(Request $request, Task $task): JsonResponse
     {
         $this->authorizeProject($task->project_id);
+        Attachment::deleteFilesOf($task->attachments()->getQuery());
         $task->delete();
         Activity::record($request->user(), 'deleted', $task->title, $task->project_id);
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Emails the new assignee, unless they assigned it to themselves. Sent after the response, so a slow mail
+     * server never slows down the app.
+     */
+    private function emailAssignee(Task $task, User $by): void
+    {
+        $assignee = $task->assignee_id ? User::find($task->assignee_id) : null;
+        if ($assignee && ! $assignee->is($by)) {
+            defer(fn () => $assignee->notify(new TaskAssigned($task, $by)));
+        }
     }
 
     /** Tasks follow their project: you need to be able to edit the project (see ProjectPolicy::update). */

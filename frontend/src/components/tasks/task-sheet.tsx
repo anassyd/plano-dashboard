@@ -12,6 +12,7 @@ import { PriorityBadge, StatusBadge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { TaskForm, toTaskInput } from "@/components/tasks/task-form";
+import { TaskAttachments } from "@/components/tasks/task-attachments";
 import { cn, dueLabel, fmt, isOverdue } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 
@@ -111,6 +112,8 @@ export function TaskSheet({ task, onClose }: { task: Task | null; onClose: () =>
               <Button type="submit" variant="outline" size="icon" aria-label={t("tasks.addSubtaskBtn")}><Plus /></Button>
             </form>
           </div>
+
+          <TaskAttachments taskId={task.id} />
 
           <div className="flex flex-wrap gap-2 border-t pt-5">
             {task.status !== "done" && (

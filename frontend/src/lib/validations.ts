@@ -53,3 +53,9 @@ export const registerSchema = z.object({
   password: z.string().min(8, msg("v.min8")),
 });
 export type RegisterForm = z.infer<typeof registerSchema>;
+
+export const forgotSchema = z.object({ email });
+export type ForgotForm = z.infer<typeof forgotSchema>;
+
+export const resetSchema = z.object({ password: z.string().min(8, msg("v.min8")).max(100, msg("v.tooLong")) });
+export type ResetForm = z.infer<typeof resetSchema>;

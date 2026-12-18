@@ -7,6 +7,8 @@ return [
     'date' => 'حقل :attribute ليس تاريخًا صحيحًا.',
     'date_format' => 'حقل :attribute يجب أن يكون بالصيغة :format.',
     'email' => 'حقل :attribute يجب أن يكون بريدًا إلكترونيًا صحيحًا.',
+    'file' => 'حقل :attribute يجب أن يكون ملفًا.',
+    'uploaded' => 'تعذّر رفع :attribute.',
     'exists' => 'قيمة :attribute غير موجودة.',
     'in' => 'قيمة :attribute غير صالحة.',
     'integer' => 'حقل :attribute يجب أن يكون رقمًا صحيحًا.',
@@ -44,5 +46,7 @@ return [
         'subtasks' => 'المهام الفرعية',
         'ids' => 'المهام',
         'index' => 'الترتيب',
+        'file' => 'الملف',
+        'token' => 'رمز إعادة التعيين',
     ],
 ];

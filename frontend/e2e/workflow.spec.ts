@@ -1,4 +1,4 @@
-﻿import { expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { ADMIN, MEMBER, signIn } from "./helpers";
 
 test("the admin sees every project and the admin-only controls", async ({ page }) => {
