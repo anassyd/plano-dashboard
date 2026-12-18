@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;            /* native scrollbars and form controls follow the theme */
     --background: 220 14% 97%;      /* cool grey page */
     --surface: 0 0% 100%;           /* cards, sidebar */
     --foreground: 222 15% 11%;
@@ -29,6 +30,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 222 16% 7%;
     --surface: 222 14% 10%;
     --foreground: 220 14% 94%;

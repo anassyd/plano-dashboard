@@ -25,7 +25,7 @@ export function ProjectCard({ project, tasks, members, index }: { project: Proje
           <ProjectStatusBadge status={project.status} />
         </div>
         <h3 className="mt-4 font-semibold group-hover:underline">{project.name}</h3>
-        <p className="mt-1 line-clamp-2 flex-1 text-sm text-muted-foreground">{project.description}</p>
+        <p dir="auto" className="mt-1 line-clamp-2 flex-1 ltr:text-left rtl:text-right text-sm text-muted-foreground">{project.description}</p>
         <div className="mt-5 flex items-center gap-3">
           <Progress value={pct} color={project.color} />
           <span className="font-mono text-xs tabular text-muted-foreground">{pct}%</span>

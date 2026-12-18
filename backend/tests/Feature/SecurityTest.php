@@ -20,6 +20,13 @@ class SecurityTest extends TestCase
         return $this->withHeader('Referer', 'http://localhost:3000/login');
     }
 
+    public function test_signed_out_api_requests_get_401_even_without_asking_for_json(): void
+    {
+        // A download link opened in a new tab, for example: no Accept header.
+        $this->get('/api/me')->assertUnauthorized()->assertJsonPath('message', 'Unauthenticated.');
+        $this->get('/api/attachments/1')->assertUnauthorized();
+    }
+
     /* ---------- browser sign-in uses a session cookie, not a token ---------- */
 
     public function test_the_app_signs_in_with_a_session_and_gets_no_token(): void

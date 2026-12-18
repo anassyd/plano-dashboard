@@ -77,7 +77,7 @@ function ProjectView() {
               <h1 className="text-2xl font-bold tracking-tight">{project.name}</h1>
               <ProjectStatusBadge status={project.status} />
             </div>
-            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{project.description}</p>
+            <p dir="auto" className="mt-1 max-w-2xl ltr:text-left rtl:text-right text-sm text-muted-foreground">{project.description}</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" className="h-9" onClick={() => setEditing(true)}><Pencil /> {t("common.edit")}</Button>

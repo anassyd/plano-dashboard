@@ -34,12 +34,11 @@ function NavContent({ collapsed }: { collapsed: boolean }) {
             title={collapsed ? t(label) : undefined}
             className={cn(
               "relative flex h-9 items-center gap-3 rounded-lg px-2.5 text-sm font-medium transition-colors",
-              isActive(href) ? "text-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              // No sliding highlight between items: Next resets the page scroll while it would be measured,
+              // so after a scrolled page it flew in from far below, across the other items.
+              isActive(href) ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
             )}
           >
-            {isActive(href) && (
-              <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-secondary" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
-            )}
             <Icon className="relative h-[18px] w-[18px] flex-none" />
             {!collapsed && <span className="relative truncate">{t(label)}</span>}
           </Link>
@@ -90,7 +89,9 @@ export function Sidebar({ mobileOpen, onCloseMobile }: { mobileOpen: boolean; on
 
   return (
     <>
+      {/* initial={false}: appear at the right width on load; only the collapse button animates it. */}
       <motion.aside
+        initial={false}
         animate={{ width: collapsed ? 68 : 248 }}
         transition={{ type: "spring", stiffness: 380, damping: 38 }}
         className="sticky top-0 hidden h-screen flex-none flex-col border-e bg-surface py-4 lg:flex"

@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Requests from the Next.js app (SANCTUM_STATEFUL_DOMAINS) use a session cookie with CSRF protection.
         $middleware->statefulApi();
+        // Signed-out API requests get a 401, even without Accept: application/json (e.g. a link opened in a tab);
+        // the backend has no login page to redirect to. Anything else goes to the app's sign-in page.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : rtrim(config('app.frontend_url'), '/').'/login');
         // First, so even "Unauthenticated." and throttling errors come back in the client's language.
         $middleware->prependToGroup('api', SetLocale::class);
         // The Next.js server on this machine forwards the browser's requests: read the visitor's IP from

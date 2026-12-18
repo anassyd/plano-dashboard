@@ -71,7 +71,7 @@ export function TaskSheet({ task, onClose }: { task: Task | null; onClose: () =>
 
           <div>
             <p className="mb-2 text-sm font-semibold">{t("tasks.descriptionLabel")}</p>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{task.description || t("tasks.noDescription")}</p>
+            <p dir="auto" className="whitespace-pre-wrap ltr:text-left rtl:text-right text-sm leading-relaxed text-muted-foreground">{task.description || t("tasks.noDescription")}</p>
           </div>
 
           <div>

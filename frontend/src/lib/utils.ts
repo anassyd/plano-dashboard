@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { differenceInCalendarDays, format, formatDistanceToNowStrict, parseISO } from "date-fns";
 import type { Task } from "@/lib/types";
-import { dateLocale, t, tn } from "@/lib/i18n";
+import { dateLocale, isRTL, t, tn } from "@/lib/i18n";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -13,9 +13,18 @@ export const initials = (name: string) =>
 
 export const todayKey = () => format(new Date(), "yyyy-MM-dd");
 
-/** Formats a date in the current language (month and day names). */
+/** Arabic puts the day before the month, uses full names and the Arabic comma: "الأربعاء، 16 ديسمبر". */
+const AR_PATTERNS: Record<string, string> = {
+  "EEE, MMM d": "EEEE، d MMMM",
+  "EEEE, MMMM d": "EEEE، d MMMM",
+  "MMM d": "d MMMM",
+  "MMM d, yyyy": "d MMMM yyyy",
+  "MMMM d, yyyy": "d MMMM yyyy",
+};
+
+/** Formats a date in the current language (month and day names, and word order). Patterns are written in English order. */
 export const fmt = (date: Date | string, pattern: string) =>
-  format(typeof date === "string" ? parseISO(date) : date, pattern, { locale: dateLocale() });
+  format(typeof date === "string" ? parseISO(date) : date, (isRTL() && AR_PATTERNS[pattern]) || pattern, { locale: dateLocale() });
 
 /** "3 hours ago" in the current language. */
 export const timeAgo = (iso: string) => formatDistanceToNowStrict(parseISO(iso), { addSuffix: true, locale: dateLocale() });
